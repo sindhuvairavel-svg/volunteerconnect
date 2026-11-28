@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VolunteerConnect 3D</title>
+<style>
+body{margin:0;background:#0B0B0B;color:#F5F1E6;font-family:"Segoe UI","Latha",Arial,sans-serif;text-align:center;overflow-x:hidden}
+h1,h2{color:#D4AF37;margin:16px 0 4px}
+a{color:#F5D77A}
+button{background:#D4AF37;color:#111;border:0;border-radius:8px;padding:10px 22px;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 #6b5318}
+.stage{height:330px;perspective:1100px;position:relative;margin-top:20px}
+.ring{position:absolute;left:50%;top:40px;width:200px;height:230px;margin-left:-100px;transform-style:preserve-3d}
+.card{position:absolute;left:0;top:0;width:168px;height:200px;padding:14px;border:2px solid #D4AF37;border-radius:16px;background:linear-gradient(145deg,#2c2815,#121212);box-shadow:0 0 25px rgba(212,175,55,.45);cursor:pointer;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.card h3{color:#F5D77A;margin:6px 0;font-size:17px}
+.card b{display:block;font-size:40px;color:#D4AF37}
+#info{min-height:48px;padding:0 16px;font-size:17px}
+.chartStage{height:340px;perspective:900px;margin-top:10px}
+.floor{position:relative;width:440px;height:260px;margin:0 auto;transform-style:preserve-3d;animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateX(-18deg) rotateY(-35deg)}50%{transform:rotateX(-18deg) rotateY(35deg)}}
+.bar{position:absolute;bottom:30px;width:54px;transform-style:preserve-3d}
+.bar div{position:absolute;box-sizing:border-box;border:1px solid #F5D77A}
+.bar span{position:absolute;width:90px;left:-18px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>VolunteerConnect 3D</h1>
+<p id="source">Loading...</p>
+<button id="pause" type="button">Stop / Start</button>
+<div class="stage"><div class="ring" id="ring"></div></div>
+<p id="info">Click a card to see details</p>
+<h2>Volunteers in each zone</h2>
+<div class="chartStage"><div class="floor" id="floor"></div></div>
+<p><a href="/">Back to dashboard</a></p>
+<script>
+(function () {
+  var ring = document.getElementById("ring"), angle = 0, spinning = true;
+  function make(tag, cls, text, parent) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function when(iso) { return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+  function drawCards(shifts) {
+    var list = shifts.slice(0, 8), step = 360 / Math.max(list.length, 1);
+    var radius = Math.max(260, list.length * 48);
+    list.forEach(function (s, i) {
+      var card = make("div", "card", undefined, ring);
+      card.style.transform = "rotateY(" + (i * step) + "deg) translateZ(" + radius + "px)";
+      make("h3", "", s.title, card);
+      make("div", "", s.zone, card);
+      make("div", "", when(s.start), card);
+      make("b", "", s.free, card);
+      make("div", "", "free places", card);
+      card.onclick = function () {
+        spinning = false;
+        angle = -i * step;
+        document.getElementById("info").textContent = s.title + " | " + s.zone + " | " + when(s.start) + " | Total places: " + s.capacity + " | Free: " + s.free;
+      };
+    });
+    ring.setAttribute("data-radius", radius);
+  }
+  function drawBars(zones) {
+    var floor = document.getElementById("floor"), list = zones.slice(0, 5);
+    var max = Math.max.apply(null, list.map(function (z) { return z.total; }).concat(1));
+    list.forEach(function (z, i) {
+      var h = Math.max(190 * z.total / max, 8), w = 54, half = w / 2;
+      var bar = make("div", "bar", undefined, floor);
+      bar.style.left = (220 - (list.length * 88 - 34) / 2 + i * 88) + "px";
+      bar.style.height = h + "px";
+      [["translateZ(" + half + "px)", w, h, 0, "#D4AF37"],
+       ["rotateY(180deg) translateZ(" + half + "px)", w, h, 0, "#8C6D1F"],
+       ["rotateY(90deg) translateZ(" + half + "px)", w, h, 0, "#A98A29"],
+       ["rotateY(-90deg) translateZ(" + half + "px)", w, h, 0, "#A98A29"],
+       ["rotateX(90deg) translateZ(" + half + "px)", w, w, 0, "#F5D77A"]].forEach(function (f) {
+        var face = make("div", "", undefined, bar);
+        face.style.width = f[1] + "px"; face.style.height = f[2] + "px"; face.style.top = f[3] + "px";
+        face.style.transform = f[0]; face.style.background = f[4];
+      });
+      var top = make("span", "", String(z.total), bar); top.style.bottom = (h + 36) + "px";
+      var name = make("span", "", z.name, bar); name.style.top = (h + 8) + "px";
+    });
+  }
+  function frame() {
+    if (spinning) angle -= 0.35;
+    var radius = ring.getAttribute("data-radius") || 260;
+    ring.style.transform = "translateZ(-" + radius + "px) rotateY(" + angle + "deg)";
+    requestAnimationFrame(frame);
+  }
+  function show(data, label) {
+    document.getElementById("source").textContent = label;
+    drawCards(data.shifts);
+    drawBars(data.charts.zones);
+  }
+  var sample = {
+    shifts: ["Welcome Desk", "Food Distribution", "First Aid", "Stage Crew", "Visitor Guide", "Water Station"].map(function (t, i) {
+      return { title: t, zone: "Sample Zone", start: new Date(Date.now() + i * 86400000).toISOString(), capacity: 6, free: i % 4 + 1 };
+    }),
+    charts: { zones: [{ name: "Main Gate", total: 7 }, { name: "Food Court", total: 5 }, { name: "First Aid", total: 3 }, { name: "Stage", total: 2 }] }
+  };
+  document.getElementById("pause").onclick = function () { spinning = !spinning; };
+  fetch("/api/state/", { credentials: "same-origin" }).then(function (r) {
+    if (!r.ok) throw new Error("not logged in");
+    return r.json();
+  }).then(function (data) { show(data, "Live data from your project"); })
+    .catch(function () { show(sample, "Sample data (log in to see your own data)"); });
+  frame();
+})();
+</script>
+</body>
+</html><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VolunteerConnect 3D</title>
+<style>
+body{margin:0;background:#0B0B0B;color:#F5F1E6;font-family:"Segoe UI","Latha",Arial,sans-serif;text-align:center;overflow-x:hidden}
+h1,h2{color:#D4AF37;margin:16px 0 4px}
+a{color:#F5D77A}
+button{background:#D4AF37;color:#111;border:0;border-radius:8px;padding:10px 22px;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 #6b5318}
+.stage{height:330px;perspective:1100px;position:relative;margin-top:20px}
+.ring{position:absolute;left:50%;top:40px;width:200px;height:230px;margin-left:-100px;transform-style:preserve-3d}
+.card{position:absolute;left:0;top:0;width:168px;height:200px;padding:14px;border:2px solid #D4AF37;border-radius:16px;background:linear-gradient(145deg,#2c2815,#121212);box-shadow:0 0 25px rgba(212,175,55,.45);cursor:pointer;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.card h3{color:#F5D77A;margin:6px 0;font-size:17px}
+.card b{display:block;font-size:40px;color:#D4AF37}
+#info{min-height:48px;padding:0 16px;font-size:17px}
+.chartStage{height:340px;perspective:900px;margin-top:10px}
+.floor{position:relative;width:440px;height:260px;margin:0 auto;transform-style:preserve-3d;animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateX(-18deg) rotateY(-35deg)}50%{transform:rotateX(-18deg) rotateY(35deg)}}
+.bar{position:absolute;bottom:30px;width:54px;transform-style:preserve-3d}
+.bar div{position:absolute;box-sizing:border-box;border:1px solid #F5D77A}
+.bar span{position:absolute;width:90px;left:-18px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>VolunteerConnect 3D</h1>
+<p id="source">Loading...</p>
+<button id="pause" type="button">Stop / Start</button>
+<div class="stage"><div class="ring" id="ring"></div></div>
+<p id="info">Click a card to see details</p>
+<h2>Volunteers in each zone</h2>
+<div class="chartStage"><div class="floor" id="floor"></div></div>
+<p><a href="/">Back to dashboard</a></p>
+<script>
+(function () {
+  var ring = document.getElementById("ring"), angle = 0, spinning = true;
+  function make(tag, cls, text, parent) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function when(iso) { return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+  function drawCards(shifts) {
+    var list = shifts.slice(0, 8), step = 360 / Math.max(list.length, 1);
+    var radius = Math.max(260, list.length * 48);
+    list.forEach(function (s, i) {
+      var card = make("div", "card", undefined, ring);
+      card.style.transform = "rotateY(" + (i * step) + "deg) translateZ(" + radius + "px)";
+      make("h3", "", s.title, card);
+      make("div", "", s.zone, card);
+      make("div", "", when(s.start), card);
+      make("b", "", s.free, card);
+      make("div", "", "free places", card);
+      card.onclick = function () {
+        spinning = false;
+        angle = -i * step;
+        document.getElementById("info").textContent = s.title + " | " + s.zone + " | " + when(s.start) + " | Total places: " + s.capacity + " | Free: " + s.free;
+      };
+    });
+    ring.setAttribute("data-radius", radius);
+  }
+  function drawBars(zones) {
+    var floor = document.getElementById("floor"), list = zones.slice(0, 5);
+    var max = Math.max.apply(null, list.map(function (z) { return z.total; }).concat(1));
+    list.forEach(function (z, i) {
+      var h = Math.max(190 * z.total / max, 8), w = 54, half = w / 2;
+      var bar = make("div", "bar", undefined, floor);
+      bar.style.left = (220 - (list.length * 88 - 34) / 2 + i * 88) + "px";
+      bar.style.height = h + "px";
+      [["translateZ(" + half + "px)", w, h, 0, "#D4AF37"],
+       ["rotateY(180deg) translateZ(" + half + "px)", w, h, 0, "#8C6D1F"],
+       ["rotateY(90deg) translateZ(" + half + "px)", w, h, 0, "#A98A29"],
+       ["rotateY(-90deg) translateZ(" + half + "px)", w, h, 0, "#A98A29"],
+       ["rotateX(90deg) translateZ(" + half + "px)", w, w, 0, "#F5D77A"]].forEach(function (f) {
+        var face = make("div", "", undefined, bar);
+        face.style.width = f[1] + "px"; face.style.height = f[2] + "px"; face.style.top = f[3] + "px";
+        face.style.transform = f[0]; face.style.background = f[4];
+      });
+      var top = make("span", "", String(z.total), bar); top.style.bottom = (h + 36) + "px";
+      var name = make("span", "", z.name, bar); name.style.top = (h + 8) + "px";
+    });
+  }
+  function frame() {
+    if (spinning) angle -= 0.35;
+    var radius = ring.getAttribute("data-radius") || 260;
+    ring.style.transform = "translateZ(-" + radius + "px) rotateY(" + angle + "deg)";
+    requestAnimationFrame(frame);
+  }
+  function show(data, label) {
+    document.getElementById("source").textContent = label;
+    drawCards(data.shifts);
+    drawBars(data.charts.zones);
+  }
+  var sample = {
+    shifts: ["Welcome Desk", "Food Distribution", "First Aid", "Stage Crew", "Visitor Guide", "Water Station"].map(function (t, i) {
+      return { title: t, zone: "Sample Zone", start: new Date(Date.now() + i * 86400000).toISOString(), capacity: 6, free: i % 4 + 1 };
+    }),
+    charts: { zones: [{ name: "Main Gate", total: 7 }, { name: "Food Court", total: 5 }, { name: "First Aid", total: 3 }, { name: "Stage", total: 2 }] }
+  };
+  document.getElementById("pause").onclick = function () { spinning = !spinning; };
+  fetch("/api/state/", { credentials: "same-origin" }).then(function (r) {
+    if (!r.ok) throw new Error("not logged in");
+    return r.json();
+  }).then(function (data) { show(data, "Live data from your project"); })
+    .catch(function () { show(sample, "Sample data (log in to see your own data)"); });
+  frame();
+})();
+</script>
+</body>
+</html>

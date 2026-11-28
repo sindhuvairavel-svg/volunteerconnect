@@ -1,0 +1,10 @@
+{% extends "auth_base.html" %}
+{% block form %}
+<h2 data-t="checkin">Attendance check-in</h2>
+<p><strong>{{ signup.volunteer.username }}</strong></p>
+<p>{{ signup.shift.event.name }}<br>{{ signup.shift.title }} · {{ signup.shift.zone.name }}<br>{{ signup.shift.start|date:"d M, H:i" }} – {{ signup.shift.end|date:"H:i" }}</p>
+{% if message == "ok" %}<p class="success" data-t="checked_in">Checked in successfully</p>
+{% elif message %}<p class="error" data-t="err_{{ message }}">{{ message }}</p>
+{% else %}<form method="post">{% csrf_token %}<button class="btn wide" data-t="confirm_present">Confirm present</button></form>{% endif %}
+<p><a href="{% url 'dashboard' %}" data-t="back">Back to dashboard</a></p>
+{% endblock %}

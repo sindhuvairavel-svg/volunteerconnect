@@ -1,0 +1,11 @@
+{% extends "auth_base.html" %}
+{% block form %}
+{% if form.errors %}<p class="error" data-t="login_error">Wrong username or password.</p>{% endif %}
+<form method="post">{% csrf_token %}
+  <label><span data-t="username">Username</span><input name="username" required autofocus></label>
+  <label><span data-t="password">Password</span><input type="password" name="password" required></label>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn wide" data-t="login">Log in</button>
+</form>
+<p><a href="{% url 'register' %}" data-t="new_here">New here? Create an account</a></p>
+{% endblock %}

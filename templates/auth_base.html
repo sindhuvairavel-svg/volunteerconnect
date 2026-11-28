@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth">
+  <div class="auth-tools">
+    <button type="button" class="btn ghost" data-lang-toggle></button>
+    <button type="button" class="btn ghost" data-theme-toggle data-t="theme"></button>
+  </div>
+  <div class="auth-card">
+    <div class="medal">VC</div>
+    <h1>VolunteerConnect</h1>
+    <p class="muted" data-t="tagline">Live Shift Planner</p>
+    {% block form %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "auth_base.html" %}
+{% block form %}
+<form method="post">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <label><span data-t="username">Username</span><input name="username" value="{{ form.username.value|default:'' }}" required></label>
+  <div class="error">{{ form.username.errors }}</div>
+  <label><span data-t="password">Password</span><input type="password" name="password1" required></label>
+  <label><span data-t="password_again">Password again</span><input type="password" name="password2" required></label>
+  <div class="error">{{ form.password1.errors }}{{ form.password2.errors }}</div>
+  <label><span data-t="want_role">I want to be</span>
+    <select name="requested_role">
+      <option value="" data-t="role_volunteer">Volunteer</option>
+      <option value="organizer" data-t="role_organizer">Organizer</option>
+      <option value="zone_lead" data-t="role_zone_lead">Zone Lead</option>
+    </select></label>
+  <p class="muted" data-t="role_note">Organizer and Zone Lead need admin approval.</p>
+  <button class="btn wide" data-t="create_account">Create account</button>
+</form>
+<p><a href="{% url 'login' %}" data-t="have_account">Already have an account? Log in</a></p>
+{% endblock %}

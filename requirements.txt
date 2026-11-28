@@ -1,0 +1,6 @@
+# Windows 7 + Python 3.8.10 compatible versions
+Django>=4.2,<5.0
+asgiref>=3.6,<3.9
+sqlparse>=0.3.1,<0.6
+tzdata
+backports.zoneinfo; python_version < "3.9"

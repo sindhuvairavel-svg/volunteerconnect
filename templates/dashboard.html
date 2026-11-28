@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<div id="offline" class="banner" hidden data-t="offline">No connection. The information may be old.</div>
+<header>
+  <div class="brand"><span class="medal small">VC</span><div><b>VolunteerConnect</b><small id="who"></small></div></div>
+  <div class="tools">
+    <span class="live"><i id="dot"></i><span data-t="last_updated">Last updated</span> <b id="updated">--</b></span>
+    <button class="btn ghost" id="bell"><span data-t="alerts">Alerts</span> <em id="unread">0</em></button>
+    <button class="btn ghost" data-lang-toggle></button>
+    <button class="btn ghost" data-theme-toggle data-t="theme"></button>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost" data-t="logout">Log out</button></form>
+  </div>
+</header>
+<nav id="nav">
+  <button data-tab="home" class="on" data-t="tab_home">Home</button>
+  <button data-tab="charts" data-t="tab_charts">Charts</button>
+  <button data-tab="calendar" data-t="tab_calendar">Calendar</button>
+  <button data-tab="awards" data-t="tab_awards">My awards</button>
+  <button data-tab="manage" data-t="tab_manage" hidden>Manage</button>
+  <button data-tab="users" data-t="tab_users" hidden>Users</button>
+  <button data-tab="audit" data-t="tab_audit" hidden>History</button>
+</nav>
+<main>
+  <section id="totals" class="totals"></section>
+
+  <section data-panel="home">
+    <form id="filters" class="filters" onsubmit="return false">
+      <input name="q" data-tp="search" placeholder="Search">
+      <select name="zone" id="zoneFilter"></select>
+      <select name="when">
+        <option value="upcoming" data-t="upcoming">Upcoming</option>
+        <option value="past" data-t="past">Finished</option>
+        <option value="all" data-t="all">All</option>
+      </select>
+      <label class="check"><input type="checkbox" name="open"> <span data-t="only_open">Only with free places</span></label>
+    </form>
+    <div class="columns">
+      <div class="column"><h2 data-t="col_shifts">Events &amp; Shifts</h2><p class="muted" data-t="tap_card">Tap a card to turn it over</p><div id="shifts"></div></div>
+      <div class="column"><h2 data-t="col_seats">Live Places</h2><div id="seatChart" class="chart"></div><div id="seats"></div></div>
+      <div class="column"><h2 data-t="col_mine">My Activity</h2><div id="mine"></div></div>
+    </div>
+  </section>
+
+  <section data-panel="charts" hidden>
+    <div class="grid">
+      <div class="box"><h3 data-t="ch_seats">Filled and free places</h3><div id="c1" class="chart"></div></div>
+      <div class="box"><h3 data-t="ch_zones">Volunteers in each zone</h3><div id="c2" class="chart"></div></div>
+      <div class="box"><h3 data-t="ch_daily">Daily signups (14 days)</h3><div id="c3" class="chart"></div></div>
+      <div class="box"><h3 data-t="ch_attend">Present and absent</h3><div id="c4" class="chart"></div></div>
+      <div class="box full"><h3 data-t="ch_timeline">My shift timeline</h3><div id="c5" class="chart"></div></div>
+    </div>
+  </section>
+
+  <section data-panel="calendar" hidden>
+    <div class="box"><div class="cal-head"><button class="btn ghost" id="prev">&#8249;</button><h3 id="month"></h3><button class="btn ghost" id="next">&#8250;</button></div><div id="calendar" class="cal"></div></div>
+  </section>
+
+  <section data-panel="awards" hidden><div class="grid" id="awards"></div></section>
+  <section data-panel="manage" hidden>
+    <div class="actions" id="manageTools"></div>
+    <form class="filters" method="post" action="{% url 'checkin_code' %}">{% csrf_token %}
+      <input name="code" data-tp="type_code" required><button class="btn" data-t="checkin">Attendance check-in</button></form>
+    <div id="manage" class="grid"></div>
+  </section>
+  <section data-panel="users" hidden><div id="users" class="grid"></div></section>
+  <section data-panel="audit" hidden><div id="audit" class="box table"></div></section>
+</main>
+<div id="modal" class="overlay" hidden><div class="dialog" role="dialog" aria-modal="true"><button class="close" aria-label="Close">&times;</button><div id="modalBody"></div></div></div>
+<div id="toast" aria-live="polite"></div>
+<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% endblock %}
