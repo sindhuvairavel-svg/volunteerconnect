@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}VolunteerConnect{% endblock %}</title>
+<style>
+:root{--gold:#9c7614;--gold2:#d4af37;--cream:#faf5e6;--soft:#fdf5d8;--ink:#1d1a12;--line:#e3d9b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:1.2rem;color:var(--gold)}
+.links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.links a,.links button{padding:8px 14px;border-radius:10px;font:inherit;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.links a:hover{background:var(--soft)}
+.btn{background:linear-gradient(#f3d676,var(--gold2))!important;border:1px solid var(--gold)!important;font-weight:700;box-shadow:0 3px 0 #6b4f10}
+.btn.ghost{background:#fff!important;box-shadow:none}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px}
+.card{background:#fff;border:1px solid var(--gold2);border-radius:20px;padding:20px;box-shadow:0 8px 0 #4a3a0f22}
+h1,h2,h3{color:var(--gold);margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.foot{text-align:center;padding:24px;color:#6b5f3a;font-size:.9rem}
+{% block css %}{% endblock %}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="{% url 'landing' %}">VolunteerConnect</a>
+  <div class="links">
+    <a href="{% url 'landing' %}">Home</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'profile' %}">Profile</a>
+      <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}
+        <button type="submit">Log out</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Sign in</a>
+      <a class="btn" href="{% url 'register' %}">Get started</a>
+    {% endif %}
+  </div>
+</nav>
+{% block content %}{% endblock %}
+<div class="foot">VolunteerConnect &middot; Live Shift Planner</div>
+</body>
+</html>
