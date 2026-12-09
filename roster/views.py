@@ -1,3 +1,4 @@
+from django import forms
 import json
 import uuid
 
@@ -155,3 +156,27 @@ def certificate(request):
     response = HttpResponse(data, content_type="application/pdf")
     response["Content-Disposition"] = 'attachment; filename="volunteer-certificate.pdf"'
     return response
+    class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name", "email"]
+
+
+def landing(request):
+    return render(request, "landing.html", {"volunteers": User.objects.count()})
+
+
+@login_required
+def profile(request):
+    prof, _ = Profile.objects.get_or_create(user=request.user)
+    form = ProfileForm(request.POST or None, instance=request.user)
+    saved = False
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        saved = True
+    done = stats.attended(request.user)
+    hours = round(sum(stats.hours_of(a.signup.shift) for a in done), 1)
+    return render(request, "profile.html", {
+        "form": form, "profile": prof, "saved": saved,
+        "shifts_done": len(done), "hours": hours,
+    })
