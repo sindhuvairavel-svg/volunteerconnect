@@ -1,0 +1,52 @@
+{% extends "site_base.html" %}
+{% block title %}VolunteerConnect - Live Shift Planner{% endblock %}
+{% block css %}
+.hero{text-align:center;padding:48px 16px;background:linear-gradient(135deg,#fff7dc,#fff);border:1px solid var(--gold2);border-radius:24px}
+.hero h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1}
+.hero p{max-width:560px;margin:10px auto 22px;color:#5a4f2c}
+.hero .links{justify-content:center}
+.stat{text-align:center}.stat b{display:block;font-size:2rem;color:var(--gold)}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:700}
+section{margin-top:26px}
+{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="hero">
+    <h1>Make a Difference,<br>One Shift at a Time.</h1>
+    <p>Find, join and manage volunteer shifts with live slots, QR check-in and automatic certificates.</p>
+    <div class="links">
+      {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'dashboard' %}">Open dashboard</a>
+      {% else %}
+        <a class="btn" href="{% url 'register' %}">Get started</a>
+        <a class="btn ghost" href="{% url 'login' %}">Sign in</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="grid">
+    <div class="card stat"><b>{{ volunteers }}</b>Volunteers</div>
+    <div class="card stat"><b>QR</b>Instant check-in</div>
+    <div class="card stat"><b>3D</b>Live analytics</div>
+    <div class="card stat"><b>PDF</b>Certificates</div>
+  </section>
+
+  <section>
+    <h2>Built for reliable shift operations</h2>
+    <div class="grid">
+      <div class="card"><h3>Live slot tracking</h3>Open places update as volunteers join.</div>
+      <div class="card"><h3>Role dashboards</h3>Volunteer, Zone Lead and Organizer views.</div>
+      <div class="card"><h3>Attendance and audit</h3>Every action is recorded.</div>
+      <div class="card"><h3>Badges and leaderboard</h3>Earn badges as hours grow.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <div class="step"><div class="num">1</div><div><b>Create an account</b><br>Register in seconds and browse shifts by zone or date.</div></div>
+    <div class="step"><div class="num">2</div><div><b>Reserve your spot</b><br>Join with one click. Capacity is checked safely.</div></div>
+    <div class="step"><div class="num">3</div><div><b>Check in and earn</b><br>Scan your QR pass, log hours and download your certificate.</div></div>
+  </section>
+</div>
+{% endblock %}
