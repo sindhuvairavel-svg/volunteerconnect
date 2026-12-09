@@ -13,5 +13,27 @@
 </head>
 <body>
 {% block body %}{% endblock %}
+<style>
+img.emoji{height:1.1em;width:1.1em;vertical-align:-0.15em;display:inline-block}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<script>
+(function () {
+  if (!window.twemoji) return;
+  var timer = null;
+  function run() {
+    twemoji.parse(document.body, {
+      folder: "svg",
+      ext: ".svg",
+      base: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/"
+    });
+  }
+  run();
+  new MutationObserver(function () {
+    clearTimeout(timer);
+    timer = setTimeout(run, 150);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </body>
 </html>
